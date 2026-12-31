@@ -1,0 +1,5 @@
+# Only publicly linked human items with Nigerian citizenship.
+SELECT DISTINCT ?person ?label ?links WHERE {
+  ?person wdt:P31 wd:Q5 ; wdt:P27 wd:Q1033 ; rdfs:label ?label ; wikibase:sitelinks ?links .
+  FILTER(LANG(?label) = "en" && ?links > 0)
+}

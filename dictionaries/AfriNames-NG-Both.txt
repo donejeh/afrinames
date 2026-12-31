@@ -183,6 +183,7 @@ Buchi
 Bulus
 Catherine
 Charity
+Charry
 Chidi
 Chidoka
 Chidozie
@@ -289,6 +290,7 @@ Gabriel
 Gadanga
 Gana
 Garba
+Gbile
 George
 Gideon
 Godfrey
@@ -370,10 +372,12 @@ Justice
 Kabir
 Kadiri
 Kala
+Kali
 Kalu
 Kamar
 Kari
 Karim
+Karl
 Kayode
 Kehinde
 Kemi
@@ -440,6 +444,7 @@ Musa
 Mustapha
 Myles
 Nancy
+Nani
 Naser
 Nathan
 Ndidi
@@ -469,6 +474,7 @@ Ode
 Odegua
 Oduntan
 Ofoma
+Ogaba
 Ogbene
 Ogbodum
 Ogboli
@@ -617,6 +623,7 @@ Sulaiman
 Sule
 Suleiman
 Suleman
+Sumner
 Sunday
 Sununu
 Sylvester
@@ -643,6 +650,7 @@ Udeh
 Udeke
 Udenyi
 Udo
+Udochi
 Ugochukwu
 Ugonna
 Ugorji

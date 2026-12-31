@@ -12,6 +12,61 @@ const key = value => value.trim().toLowerCase().normalize('NFC');
 // Use the broader key for suggestions only. Word receives the actual spelling.
 const baseLetters = value => value.normalize('NFKD').replace(/[ʻʼ]|\P{L}/gu, '');
 
+// Fetch the entire register on demand. The request never contains the query.
+let register;
+async function sourcesFor(name) {
+  if (!register) {
+    const response = await fetch('./data/ng/verified.csv');
+    if (!response.ok) throw new Error('Register unavailable');
+    const rows = (await response.text()).split(/\r?\n/);
+    register = new Map(rows.slice(1).filter(Boolean).map(line => [line.slice(0, line.indexOf(',')), line]));
+  }
+  const line = register.get(name);
+  if (!line) throw new Error('Register out of date');
+  // Only the two URLs may be quoted. They can contain commas.
+  const fields = line.match(/^(?:[^,]+,){2}("(?:[^"]|"")*"|[^,"]+),[^,]+,("(?:[^"]|"")*"|[^,"]+),/);
+  if (!fields) throw new Error('Invalid evidence row');
+  return fields.slice(1).map(value => {
+    const url = new URL(value.replace(/^"|"$/g, '').replace(/""/g, '"'));
+    if (url.protocol !== 'https:') throw new Error('Invalid source');
+    const link = document.createElement('a');
+    link.href = url.href;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    const labels = {
+      'www.wikidata.org': 'Wikidata',
+      'pubmed.ncbi.nlm.nih.gov': 'PubMed',
+      'doi.org': 'Journal article',
+      'www.inecnigeria.org': 'INEC',
+      'www.nuc.edu.ng': 'NUC'
+    };
+    link.textContent = (labels[url.hostname] || url.hostname.replace(/^www\./, '')) +
+      (/\.pdf$/i.test(url.pathname) ? ' (PDF)' : '');
+    return link;
+  });
+}
+
+function evidenceButton(name) {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.textContent = 'View sources';
+  button.addEventListener('click', async () => {
+    button.textContent = 'Loading sources…';
+    button.disabled = true;
+    try {
+      const [first, second] = await sourcesFor(name);
+      // If the user has searched again, this button is already detached.
+      button.replaceWith(first, ' · ', second);
+    } catch {
+      const link = document.createElement('a');
+      link.href = './data/ng/verified.csv';
+      link.textContent = 'Download sources (CSV)';
+      button.replaceWith(link);
+    }
+  });
+  return button;
+}
+
 function checkName(event) {
   event.preventDefault();
   const query = key(input.value);
@@ -22,7 +77,7 @@ function checkName(event) {
   }
   const name = spellings.get(query);
   if (name) {
-    answer.textContent = name + ' is in this edition.';
+    answer.append(name + ' is in this edition. ', evidenceButton(name));
     return;
   }
   const link = document.createElement('a');

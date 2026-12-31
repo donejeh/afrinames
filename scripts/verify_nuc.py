@@ -67,12 +67,30 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('pdf', type=Path)
     parser.add_argument('candidates', type=Path)
+    parser.add_argument("--check", action="store_true", help="Validate the register's NUC citations")
     args = parser.parse_args()
     with args.candidates.open(encoding='utf-8-sig', newline='') as stream:
-        wanted = {r['name'].casefold() for r in csv.DictReader(stream)}
+        rows = list(csv.DictReader(stream))
+    matches = corroborate(args.pdf)
+    if args.check:
+        count = 0
+        for row in rows:
+            for side in ("a", "b"):
+                source = row["source_" + side]
+                if "nuc.edu.ng/" not in source:
+                    continue
+                expected = matches.get((row["name"], row["kind_" + side]))
+                if source != expected:
+                    raise SystemExit(f"Unmatched NUC page or role for {row['name']}")
+                count += 1
+        if not count:
+            raise SystemExit("No NUC citations in this file")
+        print(f"Matched {count} NUC citations in both the directory and index.")
+        return
+    wanted = {r["name"].casefold() for r in rows}
     writer = csv.writer(sys.stdout, lineterminator='\n')
     writer.writerow(['name', 'kind', 'source'])
-    for (spelling, kind), source in sorted(corroborate(args.pdf).items()):
+    for (spelling, kind), source in sorted(matches.items()):
         if spelling.casefold() in wanted:
             writer.writerow([spelling, kind, source])
 

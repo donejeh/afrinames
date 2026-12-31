@@ -42,7 +42,8 @@ button { background:none; border:none; padding:0 }
 button:disabled { opacity:.6; cursor:wait }
 #examples { color:var(--muted); font-size:.9rem; margin-top:.4rem }
 #examples button { padding:.45rem; color:var(--green); text-decoration:underline }
-#examples button:hover { color:var(--ink) }
+#answer button,#answer a { color:var(--green); text-decoration:underline }
+#examples button:hover,#answer button:hover,#answer a:hover { color:var(--ink) }
 #answer { font-weight:600; margin-top:.2rem; min-height:1.5em; overflow-wrap:anywhere }
 
 /* The folded ribbon, endpaper and textile motif form a single decorative book. */

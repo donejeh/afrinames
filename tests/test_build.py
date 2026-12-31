@@ -51,7 +51,7 @@ class Dictionaries(unittest.TestCase):
     def test_distinct_spellings(self):
         self.assertEqual(self.names, sorted(self.names, key=str.casefold))
         self.assertEqual(len(self.names), len({build.collision_key(n) for n in self.names}))
-        self.assertGreaterEqual(len(self.names), 5000)
+        self.assertGreaterEqual(len(self.names), 10000)
         self.assertEqual(len(self.names), self.stats["included"])
         self.assertEqual(len(self.names), self.stats["verified"])
         self.assertEqual(len(self.names), sum(self.stats[k] for k in ("given", "family", "both")))
@@ -123,6 +123,19 @@ class Dictionaries(unittest.TestCase):
             hold.write_text("name,reason\nKola,Needs review\n", encoding="utf-8")
             with self.assertRaisesRegex(ValueError, "Duplicate spelling"):
                 build.collect(data)
+
+    def test_citations_to_public_records(self):
+        paper = "https://doi.org/10.1000/first"
+        public = "https://www.inecnigeria.org/documents/candidates.pdf"
+        pair = dict(kind_a="given", kind_b="usage", source_a=paper,
+                    source_b=public + "#page=3", doi_a="")
+        self.assertEqual(build.validate_pair(pair), ("given", "publication-and-record"))
+        for change in ({"kind_b": "family"}, {"source_b": public},
+                       {"source_b": public + "#page=0"}, {"source_b": public + "#page=two"},
+                       {"source_b": "https://www.nuc.edu.ng/directory.pdf"},
+                       {"source_a": "https://www.wikidata.org/wiki/Q1", "source_b": paper}):
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                build.validate_pair({**pair, **change})
 
     def test_independence(self):
         pair = dict(kind_a="given", kind_b="given", source_a="https://pubmed.ncbi.nlm.nih.gov/1234/",

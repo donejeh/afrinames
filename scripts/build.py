@@ -20,6 +20,8 @@ KINDS = ("given", "family", "both")
 WIKI = "www.wikidata.org"
 PUBMED = "pubmed.ncbi.nlm.nih.gov"
 DOI = "doi.org"
+INEC = "www.inecnigeria.org"
+NUC = "www.nuc.edu.ng"
 DOI_PATTERN = r"10\.[0-9]{4,9}/[-._:a-z0-9/]+"
 
 
@@ -64,6 +66,14 @@ def validate_pair(row):
     domains = {h.removeprefix("www.") for h in (first, second)}
     if len(domains) < 2 or any(h.endswith("." + other) for h in domains for other in domains):
         raise ValueError("Two independent sources are required")
+    for host, role, url in ((first, a, row["source_a"]), (second, b, row["source_b"])):
+        if host in (PUBMED, DOI) and role == "usage":
+            raise ValueError("Use the credited author field for publications")
+        if host in (INEC, NUC):
+            if not re.fullmatch(r"https://[^?#]+[.]pdf#page=[1-9][0-9]*", url):
+                raise ValueError("Cite the physical PDF page for this record")
+            if host == INEC and role != "usage":
+                raise ValueError("Candidate lists support spelling only")
     if {first, second} == {PUBMED, DOI}:
         if first != PUBMED or a != b or not re.fullmatch(DOI_PATTERN, row["doi_a"]):
             raise ValueError("Use PubMed first, its DOI, and a second work in the same role")
@@ -73,6 +83,8 @@ def validate_pair(row):
         method = "two-publications"
     elif row["doi_a"]:
         raise ValueError("Only paired publications need doi_a")
+    elif first in (PUBMED, DOI) and (second in (INEC, NUC) or (second == WIKI and b == "usage")):
+        method = "publication-and-record"
     elif WIKI in (first, second):
         method = "wikidata-and-reference"
     else:

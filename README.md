@@ -14,14 +14,14 @@ One person in the comments explained how to add a name to Word. Another said Nig
 
 ## Nigerian preview
 
-**5,000 unique spellings, each backed by two public references.** That’s 5% of our goal of 100,000. Search for a name on the [website](https://donejeh.github.io/afrinames/) or follow the two links beside it in the [evidence register](data/ng/verified.csv).
+**10,000 unique spellings, each backed by two public references.** We’ve reached 10% of our goal of 100,000. [Check your name](https://donejeh.github.io/afrinames/) and select **View sources** to see the two records for your spelling.
 
 | Where a spelling appears in the evidence | Spellings |
 | --- | ---: |
-| [Given names only](dictionaries/AfriNames-NG-Given.txt) | 1,823 |
-| [Surnames only](dictionaries/AfriNames-NG-Family.txt) | 2,491 |
-| [Both uses](dictionaries/AfriNames-NG-Both.txt) | 686 |
-| [Combined dictionary](dictionaries/AfriNames-NG.txt) | **5,000** |
+| [Given names only](dictionaries/AfriNames-NG-Given.txt) | 3,682 |
+| [Surnames only](dictionaries/AfriNames-NG-Family.txt) | 5,624 |
+| [Both uses](dictionaries/AfriNames-NG-Both.txt) | 694 |
+| [Combined dictionary](dictionaries/AfriNames-NG.txt) | **10,000** |
 
 Each spelling appears in just one of the three lists. For example, Adebayo appears under **Both** and counts once. The build also catches differences in case, Unicode, punctuation and accent marks that could inflate the total.
 
@@ -63,7 +63,7 @@ python3 scripts/build.py --check
 python3 -m http.server 8000 --bind 127.0.0.1
 ```
 
-Open [the local name search](http://127.0.0.1:8000/) in a browser. Press **Ctrl+C** to stop the server. On Windows, use `py -3` in place of `python3`. The website reads the same [JSON list](dictionaries/AfriNames-NG.json) as the build. Lookups stay in the browser. The server is only needed to preview the website.
+Open [the local name search](http://127.0.0.1:8000/) in a browser. Press **Ctrl+C** to stop the server. On Windows, use `py -3` in place of `python3`. The website reads the [JSON list](dictionaries/AfriNames-NG.json) on load. **View sources** fetches the [evidence register](data/ng/verified.csv) once. Lookups stay in the browser. The server is only needed to preview the website.
 
 ## Contribute
 
