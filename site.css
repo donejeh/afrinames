@@ -1,0 +1,126 @@
+:root {
+  --ink:#113c31;
+  --green:#006341;
+  --paper:#faf8ef;
+  --muted:#455f54;
+  --serif:Georgia, 'Times New Roman', serif;
+}
+* { box-sizing:border-box }
+body { margin:0; background:var(--paper); color:var(--ink); font:1rem/1.5 system-ui,sans-serif }
+h1,h2,p { margin:0 }
+h1,h2,.brand { font-family:var(--serif); letter-spacing:-.055em; line-height:1; font-weight:normal }
+a,button,input { color:inherit; font:inherit }
+a,button { text-underline-offset:.2em; cursor:pointer }
+a:hover,button:hover { text-decoration:underline }
+:focus-visible { outline:3px solid #a63f15; outline-offset:4px }
+.wrap { width:min(88%,1100px); margin-inline:auto }
+header,nav,.brand,.eyebrow,.field,.files a,.section-head,.suggest { display:flex; align-items:center }
+header,.section-head,.suggest { justify-content:space-between; gap:1rem }
+header { padding:1.25rem 0; border-bottom:1px solid #b5c5b9 }
+.brand { font-size:2rem; font-weight:bold; gap:.55rem }
+.brand svg { color:var(--green) }
+nav { gap:clamp(1rem,3.5vw,3rem); font-size:.94rem; font-weight:550 }
+nav a,.brand,.files a,.button { text-decoration:none }
+.hero {
+  display:grid; grid-template-columns:53% 47%;
+  padding-block:clamp(2rem,5vw,4rem) clamp(2rem,4vw,3.5rem);
+}
+.eyebrow { gap:.65rem; font-size:.78rem; font-weight:700; text-transform:uppercase; letter-spacing:.1em; color:var(--green) }
+.flag { width:1.7rem; height:1rem; background:linear-gradient(90deg,#008753 33%,white 33% 67%,#008753 67%); border-radius:2px }
+h1 { font-size:clamp(4rem,8.2vw,7rem); line-height:.95; margin:1.2rem 0 1.8rem }
+h1 em { color:var(--green) }
+h1 span { text-decoration:#d14532 wavy underline; text-decoration-thickness:.035em; text-underline-offset:.07em; text-decoration-skip-ink:none }
+.summary { color:var(--muted); max-width:29em; font-size:clamp(1rem,1.5vw,1.18rem) }
+.lookup { margin-top:1.8rem; max-width:32rem; min-width:0 }
+label { display:block; margin-bottom:.6rem; font-weight:650 }
+.field { gap:.8rem; padding:.4rem .4rem .4rem 1rem; border:1px solid #739183; border-radius:.7rem; background:white }
+.field:focus-within { outline:3px solid #147c5b; outline-offset:2px }
+input { min-width:0; flex:1; padding:.55rem 0; border:none; outline:none!important; background:none }
+button { background:none; border:none; padding:0 }
+.field button,.button { padding:.72rem 1.45rem; border-radius:.45rem; font-weight:600; background:var(--green); color:white }
+.field button:hover,.button:hover { background:var(--ink) }
+button:disabled { opacity:.6; cursor:wait }
+#examples { color:var(--muted); font-size:.9rem; margin-top:.4rem }
+#examples button { padding:.45rem; color:var(--green); text-decoration:underline }
+#examples button:hover { color:var(--ink) }
+#answer { font-weight:600; margin-top:.2rem; min-height:1.5em; overflow-wrap:anywhere }
+
+/* The folded ribbon, endpaper and textile motif form a single decorative book. */
+.art { grid-area:1/2/3/3; display:grid; place-items:center; padding:0 0 2rem 8% }
+.book {
+  width:68%; aspect-ratio:.77; position:relative; transform:rotate(10deg);
+  border-radius:5% 1.5% 1.5% 5%; background:#003f2f;
+  box-shadow:5px 13px 12px #12301b20,12px 28px 40px #12301b26;
+  font-size:min(1vw,12.5px);
+}
+.book::before,.book::after,.cover::after { content:""; position:absolute }
+.book::before {
+  inset:90% 1.7% 1% 1%; border-radius:1.3em 0 0 1.3em;
+  background:repeating-linear-gradient(#f9eecf 0 2px,#dfd1ae 2px 3px);
+}
+.book::after {
+  width:11%; height:15%; top:96%; right:15%; background:linear-gradient(#a36721,#ffc050 24%);
+  clip-path:polygon(0 0,100% 0,100% 100%,50% 75%,0 100%);
+}
+.cover {
+  position:absolute; inset:-2% -1% 6% 0; display:flex; flex-direction:column; align-items:center;
+  justify-content:space-evenly; padding:4% 0 4% 6%; border-radius:4.5% 1.5% 1.5% 4.5%;
+  background:linear-gradient(90deg,#013b30,#006343 4%,#00543c 6%,#003e2d 7%,#036449 8%,#00513b 85%,#01402f);
+  box-shadow:0 .25em .5em #11281963; color:#f4cf85; font-family:var(--serif);
+}
+.cover::after { inset:3.5% 4.5% 3.5% 11%; border:1px solid #ffe8ad78; pointer-events:none }
+.cover svg { width:85% }
+.book-title { color:#fff4d6; letter-spacing:-.065em; font-size:4.25em; line-height:1; margin-top:-4% }
+.edition,.subtitle { text-transform:uppercase; letter-spacing:.24em; font-size:1em; font-weight:bold }
+.subtitle { font-size:.85em; letter-spacing:.16em }
+
+.downloads { background:#e7eee4; padding:2.9rem 0 }
+h2 { font-size:clamp(2.2rem,3.6vw,3rem); letter-spacing:-.04em }
+.section-head,.suggest { flex-wrap:wrap }
+.section-head a { font-size:.95rem; font-weight:600 }
+section p:not(.eyebrow,#answer) { color:var(--muted) }
+.section-head+p,.suggest p { margin-top:.8rem }
+#count { font-weight:700 }
+.files { display:grid; grid-template-columns:1fr 1fr; gap:1rem; margin-top:1.6rem }
+.files a { gap:1rem; padding:1.3rem; background:white; border:1px solid #b7cbbc; border-radius:.65rem; font-weight:650 }
+.files a:hover { border-color:var(--green); box-shadow:0 2px 8px #31594718 }
+.files .action { margin-left:auto; font-size:.93rem; color:var(--green) }
+.action span { font-size:1.3rem; margin-left:.15rem }
+.icon { color:#275ca0; background:#e7f0f9; padding:.4rem; width:2.6rem; text-align:center; font:bold 1.4rem/1.3 var(--serif); border-radius:.3rem }
+.files a+a .icon { background:#e6f2dd; color:#21602f }
+small { display:block; font-weight:400; color:var(--muted); margin-top:.18rem }
+.privacy { margin-top:1rem; font-size:.89rem }
+.suggest { padding-block:3.5rem }
+.suggest p { max-width:35rem }
+@media(max-width:940px) {
+  .files { grid-template-columns:1fr }
+  .hero { grid-template-columns:58% 42% }
+  .book { width:79%; font-size:1vw }
+}
+@media(max-width:740px) {
+  header { padding-block:1rem }
+  nav { font-size:.86rem }
+  nav a:nth-child(2) { display:none }
+  .brand { font-size:1.56rem; gap:.35rem }
+  .brand svg { width:28px }
+  .hero { display:block; position:relative }
+  .art { position:absolute; width:25%; top:5.6rem; right:2%; padding:0 }
+  .book { width:100%; font-size:.84vw }
+  .intro h1 { font-size:11vw }
+  .summary,.lookup { max-width:none }
+  .downloads,.suggest { padding-block:2.1rem }
+  .eyebrow { font-size:.68rem; gap:.5rem }
+  .lookup { margin-top:1.3rem }
+  .field button { padding-inline:1rem }
+  .files a { padding:1rem; gap:.55rem }
+  .files .action { font-size:.85rem }
+}
+@media(max-width:460px) {
+  nav a:last-child,.icon { display:none }
+  .art { top:5.2rem; width:23% }
+  .field { gap:.45rem; padding-left:.6rem }
+  .files a { flex-wrap:wrap; font-size:.94rem; padding:.9rem .75rem }
+  .files .action { font-size:.78rem }
+  .action span { margin:0 }
+  #examples button { padding-inline:.3rem }
+}

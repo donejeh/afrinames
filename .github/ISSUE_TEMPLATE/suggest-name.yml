@@ -1,0 +1,41 @@
+name: Suggest a Nigerian name
+description: Add or correct one spelling in the Nigerian dictionary.
+title: "Name suggestion — "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This form is public. Enter one spelling at a time. Please leave out full identities, private documents, phone numbers and email addresses.
+  - type: input
+    id: spelling
+    attributes:
+      label: How do you spell the name?
+      description: Keep the exact letters, tone marks, hyphens and apostrophes.
+      placeholder: Enalegwu
+    validations:
+      required: true
+  - type: dropdown
+    id: use
+    attributes:
+      label: How is it used?
+      options:
+        - Given name
+        - Family name
+        - Both
+        - Unsure
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: How do you know this spelling?
+      description: A short explanation or a link to a public source helps. A name used in your family is welcome.
+    validations:
+      required: true
+  - type: checkboxes
+    id: reuse
+    attributes:
+      label: Open reuse
+      options:
+        - label: I can share this spelling and agree to its publication and reuse under CC0 1.0.
+          required: true

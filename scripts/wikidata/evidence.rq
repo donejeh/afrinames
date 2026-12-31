@@ -1,0 +1,6 @@
+# Nigerian citizens with English-language labels. Use only aggregate counts of
+# spelling occurrences for AfriNames. Never import full labels as name entries.
+SELECT DISTINCT ?person ?label WHERE {
+  ?person wdt:P31 wd:Q5; wdt:P27 wd:Q1033; rdfs:label ?label .
+  FILTER (LANG(?label) = "en")
+}

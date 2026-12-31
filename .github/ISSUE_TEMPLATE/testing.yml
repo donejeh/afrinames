@@ -1,0 +1,23 @@
+name: Report a dictionary test
+description: Share a successful installation or a spelling problem.
+title: "Dictionary test — "
+body:
+  - type: input
+    id: setup
+    attributes:
+      label: App version, operating system and proofing language
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Dictionary filename and release or commit
+    validations:
+      required: true
+  - type: textarea
+    id: results
+    attributes:
+      label: What changed after installation?
+      description: Include names the app flagged before and after, and whether it still flagged wrdzzq. Keep personal documents and account details private.
+    validations:
+      required: true

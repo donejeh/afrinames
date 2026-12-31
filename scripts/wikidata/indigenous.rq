@@ -1,0 +1,8 @@
+SELECT DISTINCT ?item ?label ?type ?lang ?language WHERE {
+   hint:Query hint:optimizer "None".
+   VALUES ?lang { wd:Q33578 wd:Q33792 wd:Q34131 wd:Q34311 wd:Q35375 wd:Q35377 wd:Q35478 wd:Q35483 wd:Q35513 wd:Q36094 wd:Q36663 wd:Q36720 wd:Q56475 }
+   ?lang wdt:P17 wd:Q1033; wdt:P220 ?language.
+   ?item wdt:P407 ?lang; wdt:P31 ?type ; rdfs:label ?label.
+   FILTER(LANG(?label)="en")
+   FILTER(?type IN (wd:Q202444, wd:Q12308941, wd:Q11879590, wd:Q3409032, wd:Q101352))
+}
