@@ -14,14 +14,14 @@ One person in the comments explained how to add a name to Word. Another said Nig
 
 ## Nigerian preview
 
-**10,000 unique spellings, each backed by two public references.** We’ve reached 10% of our goal of 100,000. [Check your name](https://donejeh.github.io/afrinames/) and select **View sources** to see the two records for your spelling.
+**24,027 unique spellings, each backed by two public references.** We need 75,973 more verified spellings to reach 100,000. [Check your name](https://donejeh.github.io/afrinames/) and select **View sources** to see the two records for your spelling.
 
 | Where a spelling appears in the evidence | Spellings |
 | --- | ---: |
-| [Given names only](dictionaries/AfriNames-NG-Given.txt) | 3,682 |
-| [Surnames only](dictionaries/AfriNames-NG-Family.txt) | 5,624 |
+| [Given names only](dictionaries/AfriNames-NG-Given.txt) | 9,640 |
+| [Surnames only](dictionaries/AfriNames-NG-Family.txt) | 13,693 |
 | [Both uses](dictionaries/AfriNames-NG-Both.txt) | 694 |
-| [Combined dictionary](dictionaries/AfriNames-NG.txt) | **10,000** |
+| [Combined dictionary](dictionaries/AfriNames-NG.txt) | **24,027** |
 
 Each spelling appears in just one of the three lists. For example, Adebayo appears under **Both** and counts once. The build also catches differences in case, Unicode, punctuation and accent marks that could inflate the total.
 

@@ -38,10 +38,30 @@ async function sourcesFor(name) {
       'pubmed.ncbi.nlm.nih.gov': 'PubMed',
       'doi.org': 'Journal article',
       'www.inecnigeria.org': 'INEC',
-      'www.nuc.edu.ng': 'NUC'
+      'inecnigeria.org': 'INEC',
+      'www.nuc.edu.ng': 'NUC',
+      'api.datacite.org': 'DataCite',
+      'www.ajol.info': 'African Journals Online',
+      'openalex.org': 'OpenAlex',
+      'doaj.org': 'DOAJ',
+      'orcid.org': 'ORCID',
+      'www.idref.fr': 'IdRef',
+      'nigeriareposit.nln.gov.ng': 'National Library of Nigeria',
+      'd-nb.info': 'German National Library',
+      'data.bnf.fr': 'BnF',
+      'www.ons.gov.uk': 'ONS',
+      'www2.census.gov': 'US Census Bureau',
+      'www150.statcan.gc.ca': 'Statistics Canada',
+      'static.data.gouv.fr': 'data.gouv.fr',
+      'www.insee.fr': 'Insee',
+      'huggingface.co': 'US baby names'
     };
-    link.textContent = (labels[url.hostname] || url.hostname.replace(/^www\./, '')) +
-      (/\.pdf$/i.test(url.pathname) ? ' (PDF)' : '');
+    const ext = url.hostname === 'nigeriareposit.nln.gov.ng' ? ['', 'PDF'] :
+      (url.pathname + url.search).match(/\.(pdf|xlsx|zip|csv)$/i);
+    const label = labels[url.hostname] || url.hostname.replace(/^www\./, '');
+    const location = url.hash.slice(1).replace(/^page=/, 'p. ').replace(/^(?:.*:)?row=/, 'row ');
+    const suffix = ext ? ' (' + ext[1].toUpperCase() + (location ? ', ' + location : '') + ')' : '';
+    link.textContent = label + suffix;
     return link;
   });
 }

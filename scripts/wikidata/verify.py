@@ -44,7 +44,7 @@ def audit(register, items, counts):
     checked, errors = Counter(), []
     for row in rows:
         name = row["name"]
-        if row["doi_a"]:
+        if row["doi_a"] and row["source_b"].startswith("https://doi.org/"):
             if occurrences.get(name, 0) < 2:
                 errors.append(f"{name} lacks two citizen labels")
             checked["aggregate"] += 1

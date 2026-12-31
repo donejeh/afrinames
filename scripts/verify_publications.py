@@ -79,13 +79,14 @@ def audit(entries, cache):
             elif url.hostname == build.DOI:
                 cross[url.path[1:]].append(key)
     errors, contexts = set(), {}
+    paired = {name for refs in cross.values() for name, _ in refs}
     print(f"Checking {len(med)} PubMed records and {len(cross)} Crossref records", flush=True)
     for pmid, doi, authors in european_records(sorted(med)):
         for (name, kind), expected in med.pop(pmid, []):
             tokens = set(credited(authors, kind, name, True))
             if not tokens or (expected and expected != doi):
                 errors.add(name)
-            if expected:
+            if expected and name in paired:
                 contexts[name] = tokens
     for doi, authors in crossref_records(cache):
         for name, kind in cross.pop(doi, []):

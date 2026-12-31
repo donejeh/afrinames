@@ -10,6 +10,11 @@ from collections import Counter
 from pathlib import Path
 from urllib.parse import urlsplit
 
+if __package__:
+    from .verify_names import TABLES
+else:
+    from verify_names import TABLES
+
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "data" / "ng"
 OUTPUT = ROOT / "dictionaries"
@@ -23,6 +28,18 @@ DOI = "doi.org"
 INEC = "www.inecnigeria.org"
 NUC = "www.nuc.edu.ng"
 DOI_PATTERN = r"10\.[0-9]{4,9}/[-._:a-z0-9/]+"
+
+
+DATACITE = "api.datacite.org"
+ORCID = "orcid.org"
+PUBLICATIONS = {PUBMED, DOI, DATACITE}
+NBN = "nigeriareposit.nln.gov.ng"
+LIBRARIES = {NBN, "d-nb.info", "www.idref.fr", "data.bnf.fr"}
+BYLINES = {"www.ajol.info", "doaj.org", "openalex.org"}
+TABLE_ROLES = {url: role for url, role, _ in TABLES.values()}
+STATISTICS = {urlsplit(url).hostname for url in TABLE_ROLES}
+with Path(__file__).with_name("inec_editions.csv").open(encoding="utf-8", newline="") as stream:
+    INEC_PAGES = {r["url"]: int(r["pages"]) for r in csv.DictReader(stream)}
 
 
 def collision_key(name):
@@ -51,10 +68,35 @@ def source_host(url):
         WIKI: r"/wiki/Q[1-9][0-9]*",
         PUBMED: r"/[1-9][0-9]*/",
         DOI: "/" + DOI_PATTERN,
+        DATACITE: "/dois/" + DOI_PATTERN,
+        ORCID: r"/[0-9]{4}-[0-9]{4}-[0-9]{4}-[0-9]{3}[0-9X]",
+        "www.ajol.info": r"/index[.]php/[a-zA-Z0-9_-]+/article/view/[1-9][0-9]*",
+        "doaj.org": r"/article/[a-f0-9]{32}",
+        "openalex.org": r"/W[1-9][0-9]*",
+        "d-nb.info": r"/gnd/[0-9]+[0-9X]",
+        "www.idref.fr": r"/[0-9]{8}[0-9X]/id",
+        "data.bnf.fr": r"/ark:/12148/cb[0-9]{8}[0-9a-z]",
     }
     if host in patterns and (parsed.query or parsed.fragment or
                              not re.fullmatch(patterns[host], parsed.path)):
         raise ValueError(f"Invalid evidence identifier on {host}")
+    resource = url.partition("#")[0]
+    if host == NBN and not re.fullmatch(
+            r"https://nigeriareposit[.]nln[.]gov[.]ng/server/api/core/bitstreams/"
+            r"[a-f0-9-]{36}/content#page=[1-9][0-9]*", url):
+        raise ValueError("Include the physical bibliography page")
+    if resource in INEC_PAGES:
+        if (not re.fullmatch(r"page=[1-9][0-9]*", parsed.fragment)
+                or int(parsed.fragment[5:]) > INEC_PAGES[resource]):
+            raise ValueError("Use an existing physical candidate list page")
+        return INEC  # The commission and mirrors of its PDFs are one source.
+    if host == "inecnigeria.org":
+        raise ValueError("Unrecognised supplemental INEC edition")
+    if host in STATISTICS:
+        if resource not in TABLE_ROLES or not re.fullmatch(
+                r"(?:[A-Za-z0-9_]+!A[1-9][0-9]*|(?:[a-zA-Z0-9_-]+[.]csv:)?row=[1-9][0-9]*)",
+                parsed.fragment):
+            raise ValueError("Use an aggregate table and its exact cell or row")
     return host
 
 
@@ -66,8 +108,22 @@ def validate_pair(row):
     domains = {h.removeprefix("www.") for h in (first, second)}
     if len(domains) < 2 or any(h.endswith("." + other) for h in domains for other in domains):
         raise ValueError("Two independent sources are required")
+    pair = {first, second}
+    if pair <= LIBRARIES or pair <= STATISTICS or (pair <= PUBLICATIONS and pair != {PUBMED, DOI}):
+        raise ValueError("These sources can describe the same underlying record")
+    if pair & STATISTICS:
+        if NBN in pair or not pair & (PUBLICATIONS | LIBRARIES | {WIKI, INEC, NUC, ORCID}):
+            raise ValueError("Statistics require a separate Nigerian usage citation")
+        if b not in (a, "usage"):
+            raise ValueError("An aggregate citation must agree with the documented role")
     for host, role, url in ((first, a, row["source_a"]), (second, b, row["source_b"])):
-        if host in (PUBMED, DOI) and role == "usage":
+        if host in STATISTICS and TABLE_ROLES[url.partition("#")[0]] != role:
+            raise ValueError("Use the role documented in the name table")
+        if host in BYLINES | {ORCID} and role != "usage":
+            raise ValueError("Unstructured names support spelling only")
+        if host in LIBRARIES and role == "usage":
+            raise ValueError("Use the catalogued name field")
+        if host in PUBLICATIONS and role == "usage":
             raise ValueError("Use the credited author field for publications")
         if host in (INEC, NUC):
             if not re.fullmatch(r"https://[^?#]+[.]pdf#page=[1-9][0-9]*", url):
@@ -81,10 +137,22 @@ def validate_pair(row):
         if row["doi_a"].split("/")[0] == doi_b.split("/")[0]:
             raise ValueError("The publications must have distinct DOI registrant prefixes")
         method = "two-publications"
+    elif first == PUBMED and second in BYLINES:
+        if not re.fullmatch(DOI_PATTERN, row["doi_a"]):
+            raise ValueError("Supply the primary PubMed DOI for byline comparisons")
+        method = "journal-byline-and-reference"
     elif row["doi_a"]:
         raise ValueError("Only paired publications need doi_a")
-    elif first in (PUBMED, DOI) and (second in (INEC, NUC) or (second == WIKI and b == "usage")):
+    elif pair & STATISTICS:
+        method = "name-statistics-and-record"
+    elif pair & LIBRARIES:
+        method = "library-and-reference"
+    elif second in BYLINES:
+        method = "journal-byline-and-reference"
+    elif first in PUBLICATIONS and (second in (INEC, NUC, ORCID) or (second == WIKI and b == "usage")):
         method = "publication-and-record"
+    elif first == NUC and (second in (INEC, ORCID) or (second == WIKI and b == "usage")):
+        method = "directory-and-record"
     elif WIKI in (first, second):
         method = "wikidata-and-reference"
     else:

@@ -14,6 +14,12 @@ You can also [report a dictionary test](docs/TESTING.md). It helps to know when 
 4. Remove the matching pending row when promoting a spelling. Resolve any hold explicitly. To withdraw a disputed entry, move it to `data/ng/hold.csv` with a short reason. If two forms collide, discuss the evidence and propose which spelling to display. Never strip a tone mark or add punctuation to get past a check.
 5. Run the [offline build and tests](README.md#run-the-project). Commit both the source changes and the regenerated files. A maintainer checks the evidence and the dictionary changes before merging. Submitting an issue alone never changes the downloads.
 
+### Choosing independent sources
+
+A public name statistic can corroborate the spelling and role if another source documents Nigerian use. Cite the table and cell or row. Keep a separate record of the publisher and licence. Treat multiple library catalogues, editions of one directory and mirrors of a candidate list as one source each. For journal evidence, compare the titles, DOIs and bylines. A second index can point to the same paper.
+
+If a word could be an honorific, initial or abbreviation, look for an entire given-name or surname field that contains just that spelling. Flag uncertain cases for review. A name's absence from the dictionary says nothing about whether someone spells their name correctly.
+
 ## Bulk sources and permissions
 
 Open an issue about the source and licence before sharing a list. We need evidence that the data may be published, modified and redistributed. Never paste a commercial dataset, a private register or a generated list. An open-looking website alone does not establish reuse permission.

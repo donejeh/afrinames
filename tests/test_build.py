@@ -7,7 +7,7 @@ import unicodedata as ud
 from pathlib import Path
 from urllib.parse import urlsplit
 
-from scripts import build
+from scripts import build, bylines
 from scripts.wikidata.extract import count_tokens
 
 
@@ -51,7 +51,7 @@ class Dictionaries(unittest.TestCase):
     def test_distinct_spellings(self):
         self.assertEqual(self.names, sorted(self.names, key=str.casefold))
         self.assertEqual(len(self.names), len({build.collision_key(n) for n in self.names}))
-        self.assertGreaterEqual(len(self.names), 10000)
+        self.assertGreaterEqual(len(self.names), 20000)
         self.assertEqual(len(self.names), self.stats["included"])
         self.assertEqual(len(self.names), self.stats["verified"])
         self.assertEqual(len(self.names), sum(self.stats[k] for k in ("given", "family", "both")))
@@ -136,6 +136,53 @@ class Dictionaries(unittest.TestCase):
                        {"source_a": "https://www.wikidata.org/wiki/Q1", "source_b": paper}):
             with self.subTest(change=change), self.assertRaises(ValueError):
                 build.validate_pair({**pair, **change})
+
+    def test_shared_evidence_and_usage_only(self):
+        link = "https://doi.org/10.1234/sample"
+        mirrors = [url for url in build.INEC_PAGES if "inecnigeria.org" not in url]
+        self.assertGreater(len(mirrors), 1)
+        pair = dict(kind_a="given", kind_b="usage", source_a=link,
+                    source_b=mirrors[0] + "#page=1", doi_a="")
+        self.assertEqual(build.validate_pair(pair), ("given", "publication-and-record"))
+        for change in ({"source_b": mirrors[0] + "#page=99999"},
+                       {"source_a": mirrors[1] + "#page=2"},
+                       {"source_b": "https://openalex.org/W1234", "kind_b": "family"},
+                       {"source_b": "https://orcid.org/0000-0000-0000-0000", "kind_b": "given"},
+                       {"source_a": "https://d-nb.info/gnd/123454",
+                        "source_b": "https://www.idref.fr/123456789/id", "kind_b": "given"}):
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                build.validate_pair({**pair, **change})
+
+    def test_aggregate_requires_a_nigerian_source_and_matching_role(self):
+        table = build.TABLES["ons.xlsx"][0]
+        pair = dict(kind_a="given", kind_b="given", source_a="https://doi.org/10.1234/ng",
+                    source_b=table + "#Table_1!A70", doi_a="")
+        self.assertEqual(build.validate_pair(pair), ("given", "name-statistics-and-record"))
+        for change in ({"kind_a": "family"}, {"source_b": table},
+                       {"kind_a": "family", "kind_b": "family"},
+                       {"source_a": build.TABLES["first.xlsx"][0] + "#Sheet1!A120"},
+                       {"source_a": "https://example.org/unknown"}):
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                build.validate_pair({**pair, **change})
+
+    def test_pubmed_secondary_byline_needs_primary_doi(self):
+        pair = dict(kind_a="family", kind_b="usage", source_a="https://pubmed.ncbi.nlm.nih.gov/123/",
+                    source_b="https://openalex.org/W1234", doi_a="10.1234/ng")
+        self.assertEqual(build.validate_pair(pair), ("family", "journal-byline-and-reference"))
+        with self.assertRaises(ValueError):
+            build.validate_pair({**pair, "doi_a": ""})
+
+    def test_byline_audit_detects_the_same_doi_registrant(self):
+        for url, primary in (("https://api.datacite.org/dois/10.1234/example", ""),
+                             ("https://doi.org/10.1234/example", ""),
+                             ("https://pubmed.ncbi.nlm.nih.gov/123/", "10.1234/example")):
+            row = dict(name="Sample", source_a=url, doi_a=primary)
+            with self.subTest(url=url):
+                seen = bylines.primary_prefix(row)
+                self.assertEqual(seen, bylines.prefix("https://doi.org/10.1234/another"))
+                self.assertNotEqual(seen, bylines.prefix("10.4321/another"))
+        with self.assertRaisesRegex(ValueError, "Missing primary DOI"):
+            bylines.primary_prefix({**row, "doi_a": ""})
 
     def test_independence(self):
         pair = dict(kind_a="given", kind_b="given", source_a="https://pubmed.ncbi.nlm.nih.gov/1234/",
