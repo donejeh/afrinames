@@ -103,10 +103,12 @@ small { display:block; font-weight:400; color:var(--muted); margin-top:.18rem }
   nav a:nth-child(2) { display:none }
   .brand { font-size:1.56rem; gap:.35rem }
   .brand svg { width:28px }
-  .hero { display:block; position:relative }
-  .art { position:absolute; width:25%; top:5.6rem; right:2%; padding:0 }
-  .book { width:100%; font-size:.84vw }
-  .intro h1 { font-size:11vw }
+  .hero { grid-template-columns:74% 26% }
+  .intro { display:contents }
+  .eyebrow,.summary,.lookup { grid-column:1 / -1 }
+  .art { grid-area:2/2; padding:0 0 1rem }
+  .book { width:78%; font-size:.65vw }
+  .intro h1 { grid-area:2/1; font-size:11vw; align-self:center }
   .summary,.lookup { max-width:none }
   .downloads,.suggest { padding-block:2.1rem }
   .eyebrow { font-size:.68rem; gap:.5rem }
@@ -117,10 +119,12 @@ small { display:block; font-weight:400; color:var(--muted); margin-top:.18rem }
 }
 @media(max-width:460px) {
   nav a:last-child,.icon { display:none }
-  .art { top:5.2rem; width:23% }
+  .art { padding-bottom:.5rem }
   .field { gap:.45rem; padding-left:.6rem }
   .files a { flex-wrap:wrap; font-size:.94rem; padding:.9rem .75rem }
   .files .action { font-size:.78rem }
   .action span { margin:0 }
   #examples button { padding-inline:.3rem }
 }
+footer { display:flex; gap:1rem 2rem; align-items:center; flex-wrap:wrap; border-top:1px solid #b5c5b9; padding-block:1.4rem; color:var(--muted); font-size:.9rem }
+footer span { margin-right:auto }

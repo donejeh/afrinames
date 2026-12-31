@@ -13,7 +13,7 @@ You can also [report a dictionary test](docs/TESTING.md). It helps to know when 
 3. For an individually checked entry, add a row to `data/ng/reviewed.csv` in alphabetical order. Use a single name, `given` or `family`, and the public HTTPS reference. Add separate rows for two roles when supported. Record the evidence in the pull request. Avoid inferring an ethnicity, nationality or meaning from a name.
 4. Run the build and tests in the [README](README.md#run-the-project). Commit both the source changes and the regenerated files. A maintainer reviews the evidence and checks the differences before merging. Opening an issue never changes the dictionary.
 
-To correct a Wikidata entry, cite the item and the issue with it. If a correction cannot be made upstream immediately, hold the affected spelling out of the next build and document the reason in the pull request. The [source guide](docs/SOURCES.md) explains how to regenerate candidate data.
+To correct a Wikidata entry, cite the item and the issue with it. If a correction cannot be made upstream immediately, add the spelling and a reason to `data/ng/hold.csv` and explain the change in your pull request. Resolve any corresponding individual record separately. The [source guide](docs/SOURCES.md) explains how to regenerate candidate data.
 
 ## Bulk sources and permissions
 

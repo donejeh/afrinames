@@ -2,7 +2,7 @@
 
 **A free spelling dictionary for African names, starting with Nigeria.** Add one file to your desktop word processor so you can write names like Iremide, Ejeh and Enalegwu without teaching it each spelling yourself.
 
-[Download for Word](https://github.com/donejeh/afrinames/raw/refs/heads/main/dictionaries/AfriNames-NG-Word.dic) · [Download for LibreOffice](https://github.com/donejeh/afrinames/raw/refs/heads/main/dictionaries/AfriNames-NG-LibreOffice.dic) · [Installation](#installation) · [Suggest a name](https://github.com/donejeh/afrinames/issues/new?template=suggest-name.yml)
+[Search your name](https://donejeh.github.io/afrinames/) · [Download for Word](https://github.com/donejeh/afrinames/raw/refs/heads/main/dictionaries/AfriNames-NG-Word.dic) · [Download for LibreOffice](https://github.com/donejeh/afrinames/raw/refs/heads/main/dictionaries/AfriNames-NG-LibreOffice.dic) · [Installation](#installation) · [Suggest a name](https://github.com/donejeh/afrinames/issues/new?template=suggest-name.yml)
 
 ## Why we started
 
