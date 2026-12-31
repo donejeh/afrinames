@@ -5,9 +5,12 @@ const input = document.querySelector('#name');
 const examples = document.querySelector('#examples');
 const answer = document.querySelector('#answer');
 const spellings = new Map();
+const related = new Map();
 
 // Case is immaterial for the lookup. Tone marks and dots are part of the spelling.
 const key = value => value.trim().toLowerCase().normalize('NFC');
+// Use the broader key for suggestions only. Word receives the actual spelling.
+const baseLetters = value => value.normalize('NFKD').replace(/[ʻʼ]|\P{L}/gu, '');
 
 function checkName(event) {
   event.preventDefault();
@@ -25,7 +28,11 @@ function checkName(event) {
   const link = document.createElement('a');
   link.href = '#suggest';
   link.textContent = 'Suggest a name';
-  answer.append('This spelling is missing from this edition. ', link);
+  const similar = /^[\p{L}\p{M}’'ʻʼ -]+$/u.test(query) && related.get(baseLetters(query));
+  const message = similar
+    ? 'This edition includes ' + similar + '. Your exact spelling is missing. '
+    : 'This spelling is missing from this edition. ';
+  answer.append(message, link);
 }
 
 function addExamples() {
@@ -57,9 +64,12 @@ async function loadDictionary() {
     if (!response.ok) throw new Error('Dictionary unavailable');
     const names = await response.json();
     if (!Array.isArray(names) || !names.length) throw new Error('No entries');
-    for (const name of names) spellings.set(key(name), name);
+    for (const name of names) {
+      spellings.set(key(name), name);
+      related.set(baseLetters(key(name)), name);
+    }
     document.querySelector('#count').textContent =
-      spellings.size.toLocaleString('en-NG') + (spellings.size === 1 ? ' spelling. ' : ' spellings. ');
+      spellings.size.toLocaleString('en-NG') + (spellings.size === 1 ? ' verified spelling. ' : ' verified spellings. ');
     addExamples();
     form.querySelector('button').disabled = false;
   } catch {

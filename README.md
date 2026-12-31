@@ -14,18 +14,20 @@ One person in the comments explained how to add a name to Word. Another said Nig
 
 ## Nigerian preview
 
-The first preview includes **2,962 distinct spellings**. Our long-term goal is **100,000 verified spellings**. We track verification separately from the number of entries in the file.
+**5,000 unique spellings, each backed by two public references.** That’s 5% of our goal of 100,000. Search for a name on the [website](https://donejeh.github.io/afrinames/) or follow the two links beside it in the [evidence register](data/ng/verified.csv).
 
-| What's in the preview | Spellings |
+| Where a spelling appears in the evidence | Spellings |
 | --- | ---: |
-| [Given names](dictionaries/AfriNames-NG-Given.txt) | 1,735 |
-| [Surnames](dictionaries/AfriNames-NG-Family.txt) | 1,750 |
-| Appear in both lists | 523 |
-| [Combined dictionary](dictionaries/AfriNames-NG.txt) | **2,962** |
+| [Given names only](dictionaries/AfriNames-NG-Given.txt) | 1,823 |
+| [Surnames only](dictionaries/AfriNames-NG-Family.txt) | 2,491 |
+| [Both uses](dictionaries/AfriNames-NG-Both.txt) | 686 |
+| [Combined dictionary](dictionaries/AfriNames-NG.txt) | **5,000** |
 
-We checked [46 spellings against individual references](data/ng/reviewed.csv). The other 2,916 meet the automated [Wikidata evidence criteria](docs/SOURCES.md). Another 2,003 candidates remain outside the downloads. These numbers measure spelling coverage, not the number of people or languages represented.
+Each spelling appears in just one of the three lists. For example, Adebayo appears under **Both** and counts once. The build also catches differences in case, Unicode, punctuation and accent marks that could inflate the total.
 
-[JSON](dictionaries/AfriNames-NG.json) · [CSV with name types and evidence](dictionaries/AfriNames-NG.csv) · [Current counts](dictionaries/stats.json)
+We check **documented spelling in Nigerian use**. Most checks compare public records automatically. Native speakers have yet to review the full list. [How we check spellings](docs/SOURCES.md) explains the evidence, the limits of these checks and what changed since the first preview.
+
+[JSON](dictionaries/AfriNames-NG.json) · [CSV with evidence links](dictionaries/AfriNames-NG.csv) · [Current counts](dictionaries/stats.json) · [Awaiting review](data/ng/pending.csv)
 
 ## Installation
 

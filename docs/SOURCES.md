@@ -1,42 +1,68 @@
-# How a spelling gets into AfriNames
+# How AfriNames checks a spelling
 
-This edition records **names used by Nigerians**. A name can occur in many countries. The data is unsuitable for inferring a person's ethnicity, religion, citizenship or language. Public figures are overrepresented. A missing spelling tells us about our coverage, never about the validity of someone's name.
+The Nigerian dictionary records **spellings in documented Nigerian use**. For each entry, the [register](../data/ng/verified.csv) identifies two separate public sources. Look up a spelling and follow both references to inspect the evidence yourself.
 
-## Evidence
+The checks establish that a spelling occurs in public records. They cannot tell us its meaning, origin, pronunciation or which spelling an individual prefers. A Nigerian institutional affiliation is evidence of use in Nigeria. It says nothing certain about the author's citizenship or ethnicity. Researchers, public figures and names in the Latin alphabet are overrepresented. Absence from the list says nothing about a name's validity.
 
-The Nigerian preview combines two routes. The [CSV export](../dictionaries/AfriNames-NG.csv) marks the evidence route for each spelling.
+## Evidence in the 5,000-spelling edition
 
-- **Individual**. [reviewed.csv](../data/ng/reviewed.csv) cites a public example for the spelling. These include Nigerian university pages, bylines and interviews. Review covers the spelling in context. It does not certify pronunciation, linguistic origin or all possible uses. Some sources were checked in indexed excerpts. A rare spelling can qualify by this route even if it never occurs in the Wikidata snapshot.
-- **Wikidata**. [wikidata.csv](../data/ng/wikidata.csv) includes candidates from [Wikidata structured data](https://www.wikidata.org/wiki/Wikidata:Licensing), retrieved on 31 December 2026. The preview requires an explicit name item, at least three characters and an exact token match in at least two distinct Nigerian citizen records. [Manual holds](../data/ng/hold.csv) override this rule. These are automated attestations within one source. They still need independent review.
+| Evidence route in the [CSV](../dictionaries/AfriNames-NG.csv) | Spellings | What we checked |
+| --- | ---: | --- |
+| `wikidata-and-reference` | 3,650 | A Wikidata name item and a separate publication, directory or public reference with the same spelling. |
+| `two-publications` | 1,305 | A PubMed record and a separate journal article in Crossref with the same spelling and role. |
+| `individual-references` | 45 | Two public references including university pages, bylines, interviews and articles. |
+| **Total** | **5,000** | **One entry per spelling across all three routes.** |
 
-A spelling with both routes gets the individual label. Check the source tables for role-specific evidence. A spelling may be both a given name and a surname. We count it once in the combined dictionary. A different spelling with tone marks counts separately only with its own evidence.
+We use independent records as the standard for verification. Two mirrors, two pages in one directory or two databases indexing the same paper count once. Two independent publications can refer to the same person. For example, [Granta](https://granta.com/contributor/kola-tubosun/) and [World Literature Today](https://worldliteraturetoday.org/2024/july/rediscovering-soyinka-ebrohimie-road-kola-tubosun) both print Kọ́lá and Túbọ̀sún with their marks. Each spelling has its own row.
 
-## What the Wikidata columns mean
+Most matches are automated. Publication and directory records can contain transcription errors. The two sources may also share an upstream source we could not identify. This edition has not undergone a full native-speaker review. Please [report a questionable entry](https://github.com/donejeh/afrinames/issues/new?template=suggest-name.yml) with the evidence.
 
-| Field | Meaning |
-| --- | --- |
-| name | One attested spelling, normalised to Unicode NFC. |
-| kind | Given or family name, based on an explicit name class. |
-| source | A link to a name item. We omit individual profiles. |
-| linked | Count of distinct Nigerian citizens explicitly linked to the item in this role whose English label also contains the spelling. |
-| languages | Language codes recorded on the name item in the selected queries. A blank value means no such match. |
-| appearances | Number of distinct Nigerian citizen records whose English label contains the exact spelling as a whitespace-separated token, regardless of role. |
+### Reading the register
 
-The queries keep items with an explicit given-name or family-name class. [Primary links](../scripts/wikidata/primary.rq) use P735 and P734. [Language associations](../scripts/wikidata/indigenous.rq) use P407 on name items for a selection of languages spoken in Nigeria. These are alternative routes to candidate status. A zero in `linked` means the language route supplied the candidate.
+- `name` is one attested spelling in Unicode NFC. We preserve punctuation, dots and tone marks. No variants are generated.
+- `source_a` and `source_b` point to the evidence. The matching `kind_a` and `kind_b` describe how the spelling occurs there. A second reference marked `usage` supports the spelling only. For example, Enalegwu has one clear given-name reference and another spelling example.
+- The export uses `given`, `family` or `both`. A role reflects these references and is not an exhaustive classification. Each spelling appears in exactly one of the three text files.
+- `doi_a` is required when comparing PubMed with a DOI link. It identifies the first article so that the two works can be compared even when their URLs look unrelated.
 
-[Native labels](../scripts/wikidata/native.rq) qualify as candidates only when the name item, role, language and base letters match a language record. We use the exact recorded spelling. We never add or remove tone marks to invent variants. [Appearance counts](../scripts/wikidata/evidence.rq) come from distinct human items with Nigerian citizenship (P27 and Q1033). A matching token can be a title or an ambiguous word. Counts are neither population estimates nor independent checks. Do not sum them across rows.
+### Sources and safeguards
 
-## Reproduce or refresh
+**Wikidata.** The [snapshot used for this edition](https://github.com/donejeh/afrinames/blob/25e7236d277803a610a2efabef7ec18537076b92/data/ng/wikidata.csv) contains name items with an explicit given-name or surname class. The [queries](../scripts/wikidata) check links to Nigerian citizen records or an association with selected languages spoken in Nigeria. A native label must match the same item, role, language and underlying letters. Multiple Wikidata items count as one source.
 
-The normal build is offline. The following optional commands query Wikidata and write a separate candidate snapshot in a new directory. Run from the repository root with Python 3.9 or newer.
+**Journal publications.** We compared structured author fields in [Europe PMC](https://europepmc.org/RestfulWebService) and [Crossref](https://www.crossref.org/documentation/retrieve-metadata/rest-api/rest-api-metadata-license-information/). The credited author's own affiliation had to mention Nigeria and a recognised place or institution. Europe PMC results were limited to open-access records marked CC BY or CC0. We compare whole name tokens, excluding initials. Use the PubMed link to view the citation or look up a DOI in Crossref to inspect deposited metadata.
+
+For every paired publication we required different DOI prefixes, different location labels and a different accompanying name component. For a given name we compared the surname field, and vice versa. These safeguards reduce the risk of counting the same byline twice. Different prefixes alone do not prove different publishers. We also required the exact spelling in at least two distinct Nigerian citizen labels in the [Wikidata usage query](../scripts/wikidata/evidence.rq). Only the two publication citations appear on these rows. We do not publish full bylines or author comparison keys.
+
+**Directories and individual sources.** We cross-checked 29 spellings against the [National Universities Commission directory](https://www.nuc.edu.ng/nuc-directory-of-full-professors-2021/). Both the staff heading and the alphabetical index must match. A PDF link uses the physical page number. Other individual references include public institutional pages, journalism and published bylines. Some earlier sources were checked through indexed excerpts. The project keeps the spelling and a citation, never a copy of a staff directory.
+
+## How we prevent duplicates
+
+The build rejects repeats across the verified, pending and hold registers, even across different roles. It compares lowercased Unicode text after compatibility decomposition, case folding and removal of marks and separators. This makes Kola and Kọ́lá collide, as do Muazu and Mu'azu. The comparison key never becomes a dictionary entry. Enalegwu and Inalegwu have different letters and are checked separately.
+
+A collision can flag **two valid forms**. We select one documented form for this milestone and leave decisions on other forms open to community review. The website points out related spellings without claiming an exact match. A word processor may still flag an omitted variant.
+
+The [previous preview](https://github.com/donejeh/afrinames/tree/25e7236d277803a610a2efabef7ec18537076b92/dictionaries) had 2,962 spellings. We retained 2,800 exactly and added 2,200. Of the remaining entries, 157 moved to [pending review](../data/ng/pending.csv) and five share a comparison key with a selected form. The [pending list](../data/ng/pending.csv) marks earlier downloads as `preview` and other unresolved candidates from that snapshot as `candidate`. [Holds](../data/ng/hold.csv) document specific concerns. Neither list contributes to the total.
+
+## Recheck evidence
+
+The [normal build](../README.md#run-the-project) works offline. It checks the register, link formats, source separation, paired DOI prefixes, roles and duplicate keys. A maintainer still needs to inspect the sources for new submissions and rule out copies. Automated tests do not visit websites.
+
+The optional commands below access public services or use local reference files. Run from the repository root with Python 3.9 or newer. Keep the temporary folder private. The snapshot dates from 31 December 2026. Services can revise or remove records.
 
 ```sh
-python3 scripts/wikidata/fetch.py build/snapshot
-python3 scripts/wikidata/extract.py build/snapshot build/proposed.csv
-git diff --no-index data/ng/wikidata.csv build/proposed.csv
+work=$(mktemp -d)
+python3 scripts/wikidata/fetch.py "$work/snapshot"
+python3 scripts/wikidata/extract.py "$work/snapshot" "$work/wikidata.csv"
+python3 scripts/fetch_crossref.py "$work/crossref" 100
+python3 scripts/verify_publications.py "$work/crossref"
 ```
 
-The diff command exits with status 1 if there are differences. The public endpoint can time out, and the live data changes. Use a fresh output path for retries. Keep temporary files private. Review changes before replacing the checked-in CSV, especially ambiguous terms and names with few matches. Run the offline tests and review the generated dictionary diff before merging.
+The Crossref fetch uses curl and requests journal article author metadata and DOIs for a Nigeria affiliation query. The original query returned 98 pages. Increase the page limit if the final page is full. For a single example, add `--name Aanuoluwapo` to the final command. The audit rechecks exact tokens, roles and Nigerian affiliations, along with the PubMed DOI and differing author components for paired works. Resolve any missing items against the source links. Review location labels separately.
+
+To recheck the NUC matches, save the linked 2021 directory locally and run the following with Poppler's `pdftotext` installed. The script checks the edition's hash and matches candidate spellings to both the heading and index.
+
+```sh
+python3 scripts/verify_nuc.py directory.pdf data/ng/verified.csv > "$work/nuc.csv"
+```
 
 ## Reuse
 

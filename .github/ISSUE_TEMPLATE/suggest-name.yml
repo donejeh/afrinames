@@ -29,7 +29,7 @@ body:
     id: context
     attributes:
       label: How do you know this spelling?
-      description: A short explanation or a link to a public source helps. A name used in your family is welcome.
+      description: A family example is welcome. Add public references if you have them. Reviewers check two independent sources before publication.
     validations:
       required: true
   - type: checkboxes

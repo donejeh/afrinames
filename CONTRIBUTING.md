@@ -8,12 +8,11 @@ You can also [report a dictionary test](docs/TESTING.md). It helps to know when 
 
 ## Review a spelling
 
-1. Check the [existing list](dictionaries/AfriNames-NG.txt) and [source records](data/ng). Preserve the letters, tone marks and punctuation as written. Enalegwu and Inalegwu are different spellings.
-2. Find a reliable public example of that spelling in Nigerian usage. Check whether it is used as a given name, family name or both. A bearer’s account is useful even for an uncommon name. Keep uncertain roles or spellings open for a second opinion.
-3. For an individually checked entry, add a row to `data/ng/reviewed.csv` in alphabetical order. Use a single name, `given` or `family`, and the public HTTPS reference. Add separate rows for two roles when supported. Record the evidence in the pull request. Avoid inferring an ethnicity, nationality or meaning from a name.
-4. Run the build and tests in the [README](README.md#run-the-project). Commit both the source changes and the regenerated files. A maintainer reviews the evidence and checks the differences before merging. Opening an issue never changes the dictionary.
-
-To correct a Wikidata entry, cite the item and the issue with it. If a correction cannot be made upstream immediately, add the spelling and a reason to `data/ng/hold.csv` and explain the change in your pull request. Resolve any corresponding individual record separately. The [source guide](docs/SOURCES.md) explains how to regenerate candidate data.
+1. Look for the spelling in the [register](data/ng/verified.csv), [pending list](data/ng/pending.csv) and [holds](data/ng/hold.csv). Check variants with and without marks, apostrophes or hyphens. Keep distinct letter sequences such as Enalegwu and Inalegwu separate.
+2. Find two independent public references that show the exact spelling. At least one must document Nigerian use. A second copy of the same article or two pages in one directory count as one source. Describe how you checked independence in the pull request. If you have just one example, open an issue so others can help.
+3. Enter one row in `data/ng/verified.csv` in alphabetical order. Record each source's use as `given` or `family`. Use `usage` in the second role only if that source clearly supports the spelling but leaves its role unclear. If you have evidence for both roles, include both on the same row. See the [evidence rules](docs/SOURCES.md) for paired publications.
+4. Remove the matching pending row when promoting a spelling. Resolve any hold explicitly. To withdraw a disputed entry, move it to `data/ng/hold.csv` with a short reason. If two forms collide, discuss the evidence and propose which spelling to display. Never strip a tone mark or add punctuation to get past a check.
+5. Run the [offline build and tests](README.md#run-the-project). Commit both the source changes and the regenerated files. A maintainer checks the evidence and the dictionary changes before merging. Submitting an issue alone never changes the downloads.
 
 ## Bulk sources and permissions
 

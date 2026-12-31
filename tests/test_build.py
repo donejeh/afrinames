@@ -5,6 +5,7 @@ import tempfile
 import unittest
 import unicodedata as ud
 from pathlib import Path
+from urllib.parse import urlsplit
 
 from scripts import build
 from scripts.wikidata.extract import count_tokens
@@ -36,19 +37,47 @@ class Dictionaries(unittest.TestCase):
         self.assertEqual(sum(r["kind"] == "both" for r in table), self.stats["both"])
 
     def test_separate_lists(self):
-        given = set(self.files["AfriNames-NG-Given.txt"].decode().splitlines())
-        family = set(self.files["AfriNames-NG-Family.txt"].decode().splitlines())
-        self.assertEqual(given | family, set(self.names))
-        self.assertEqual(len(given & family), self.stats["both"])
-        self.assertIn("Ejeh", family)
-        self.assertIn("Iremide", given)
+        groups = []
+        for kind in ("given", "family", "both"):
+            lines = self.files[f"AfriNames-NG-{kind.title()}.txt"].decode().splitlines()
+            self.assertEqual(len(lines), self.stats[kind])
+            self.assertEqual(len(lines), len(set(lines)))
+            groups.append(lines)
+        all_groups = [name for lines in groups for name in lines]
+        self.assertCountEqual(all_groups, self.names)
+        self.assertIn("Ejeh", groups[1])
+        self.assertIn("Iremide", groups[0])
 
     def test_distinct_spellings(self):
         self.assertEqual(self.names, sorted(self.names, key=str.casefold))
-        self.assertEqual(len(self.names), len({ud.normalize("NFC", n).casefold() for n in self.names}))
+        self.assertEqual(len(self.names), len({build.collision_key(n) for n in self.names}))
+        self.assertGreaterEqual(len(self.names), 5000)
         self.assertEqual(len(self.names), self.stats["included"])
-        self.assertEqual(len(self.names), self.stats["given"] + self.stats["family"] - self.stats["both"])
-        self.assertEqual(len(self.names), self.stats["individually_sourced"] + self.stats["wikidata_only"])
+        self.assertEqual(len(self.names), self.stats["verified"])
+        self.assertEqual(len(self.names), sum(self.stats[k] for k in ("given", "family", "both")))
+        self.assertEqual(len(self.names), sum(self.stats["methods"].values()))
+
+    def test_evidence_export(self):
+        table = list(csv.DictReader(io.StringIO(self.files["AfriNames-NG.csv"].decode())))
+        with (build.DATA / "verified.csv").open(encoding="utf-8") as source:
+            rows = list(csv.DictReader(source))
+        self.assertEqual([r["name"] for r in rows], self.names)
+        for record, export in zip(rows, table):
+            for field in ("source_a", "source_b", "doi_a"):
+                self.assertEqual(record[field], export[field])
+            self.assertNotEqual(urlsplit(record["source_a"]).hostname,
+                                urlsplit(record["source_b"]).hostname)
+            roles = {record["kind_a"], record["kind_b"]} - {"usage"}
+            self.assertEqual(export["kind"], "both" if len(roles) == 2 else roles.pop())
+
+    def test_registries_are_disjoint(self):
+        keys = set()
+        for stem in ("hold", "pending", "verified"):
+            with (build.DATA / (stem + ".csv")).open(encoding="utf-8") as source:
+                for row in csv.DictReader(source):
+                    key = build.collision_key(row["name"])
+                    self.assertNotIn(key, keys)
+                    keys.add(key)
 
     def test_motivation_and_diacritics(self):
         for name in ("Ejeh", "Enalegwu", "Temitope", "Busayo", "Onifade", "Iremide",
@@ -70,30 +99,47 @@ class Dictionaries(unittest.TestCase):
         rows = [example("1", "Ada Ada"), example("1", "Ada Ada"), example("2", "Ada Eze")]
         self.assertEqual({"Ada": 2, "Eze": 1}, count_tokens({"results": {"bindings": rows}}))
 
-    def test_evidence_threshold_and_merging(self):
+    def test_conservative_collision_key(self):
+        for forms in (("Kọ́lá", "KOLA", "kola", ud.normalize("NFD", "Kọ́lá")),
+                      ("Mu’azu", "Mu'azu", "Muʼazu", "Muazu"),
+                      ("Mary-Ann", "Maryann", "Mary Ann", "Ｍary‑Ann")):
+            self.assertEqual(len({build.collision_key(s) for s in forms}), 1)
+        self.assertNotEqual(build.collision_key("Enalegwu"), build.collision_key("Inalegwu"))
+
+    def test_duplicate_across_roles_and_holds_fails(self):
         with tempfile.TemporaryDirectory() as tmp:
             data = Path(tmp)
-            (data / "hold.csv").write_text("name,reason\nEze,Under review\n", encoding="utf-8")
-            (data / "wikidata.csv").write_text(
-                "name,kind,source,linked,languages,appearances\n"
-                "Ada,given,https://www.wikidata.org/wiki/Q1,1,,2\n"
-                "Eze,given,https://www.wikidata.org/wiki/Q4,2,,4\n"
-                "Chi,given,https://www.wikidata.org/wiki/Q2,1,,1\n"
-                "Ugo,given,https://www.wikidata.org/wiki/Q3,0,ibo,0\n", encoding="utf-8")
-            p = data / "reviewed.csv"
-            line = "Ada,family,https://example.org/reference\n"
-            p.write_text("name,kind,source\n" + line, encoding="utf-8")
-            names, roles, checked, stats = build.collect(data)
-            self.assertEqual(names, ["Ada"])
-            self.assertEqual(checked, {"Ada"})
-            self.assertEqual(roles["Ada"], {"given", "family"})
-            self.assertEqual(stats["held_out"], 3)
-            p.write_text("name,kind,source\n" + line * 2, encoding="utf-8")
-            with self.assertRaisesRegex(ValueError, "Duplicate evidence"):
+            hold = data / "hold.csv"
+            hold.write_text("name,reason\n", encoding="utf-8")
+            (data / "pending.csv").write_text("name,source,stage\n", encoding="utf-8")
+            source = data / "verified.csv"
+            example = (",".join(build.VERIFIED) + "\n"
+                       "Kọ́lá,given,https://example.org/a,given,https://example.net/b,\n")
+            source.write_text(example + "Kola,family,https://example.org/c,family,https://example.net/d,\n",
+                              encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "Duplicate spelling"):
                 build.collect(data)
-            p.write_text("name,kind,source\nAda,given,\n", encoding="utf-8")
-            with self.assertRaisesRegex(ValueError, "evidence"):
+            source.write_text(example, encoding="utf-8")
+            hold.write_text("name,reason\nKola,Needs review\n", encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "Duplicate spelling"):
                 build.collect(data)
+
+    def test_independence(self):
+        pair = dict(kind_a="given", kind_b="given", source_a="https://pubmed.ncbi.nlm.nih.gov/1234/",
+                    doi_a="10.1000/first", source_b="https://doi.org/10.2000/second")
+        self.assertEqual(build.validate_pair(pair), ("given", "two-publications"))
+        for change in ({"source_b": "https://doi.org/10.1000/first"},
+                       {"source_b": "https://doi.org/10.1000/another"},
+                       {"source_b": "https://doi.org/10.1000/first#page=2"},
+                       {"source_b": "https://pubmed.ncbi.nlm.nih.gov/5678/"},
+                       {"source_b": "http://example.org/page"}, {"source_b": ""},
+                       {"source_a": "https://www.wikidata.org/wiki/Q12",
+                        "source_b": "https://www.wikidata.org/wiki/Q13", "doi_a": ""},
+                       {"source_a": "https://www.example.org/a",
+                        "source_b": "https://example.org/b", "doi_a": ""},
+                       {"doi_a": ""}, {"kind_b": "family"}):
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                build.validate_pair({**pair, **change})
 
 
 if __name__ == "__main__":

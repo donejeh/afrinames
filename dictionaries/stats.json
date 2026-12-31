@@ -1,11 +1,17 @@
 {
   "country": "NG",
   "target": 100000,
-  "included": 2962,
-  "given": 1735,
-  "family": 1750,
-  "both": 523,
-  "individually_sourced": 46,
-  "wikidata_only": 2916,
-  "held_out": 2003
+  "included": 5000,
+  "verified": 5000,
+  "given": 1823,
+  "family": 2491,
+  "both": 686,
+  "methods": {
+    "individual-references": 45,
+    "two-publications": 1305,
+    "wikidata-and-reference": 3650
+  },
+  "pending": 1114,
+  "pending_from_preview": 157,
+  "on_hold": 4
 }
