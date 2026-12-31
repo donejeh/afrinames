@@ -3,6 +3,7 @@
 import argparse
 import csv
 import io
+import re
 from pathlib import Path
 from urllib.parse import urlencode, urlsplit
 from urllib.request import Request, urlopen
@@ -43,8 +44,24 @@ LIMIT 40000""",
 }
 
 
-def records(domain):
+def records(domain, wanted):
     endpoint, query = LIBRARIES[domain]
+    # The full BnF catalogue query can time out. Limit it to cited public IDs.
+    if domain == "data.bnf.fr":
+        urls = sorted({url for url, _, _ in wanted})
+        for i in range(0, len(urls), 60):
+            batch = urls[i:i + 60]
+            if not all(re.fullmatch(r"https://data[.]bnf[.]fr/ark:/12148/cb[0-9]{8}[0-9a-z]", url)
+                       for url in batch):
+                raise ValueError("Unexpected BnF identifier")
+            values = " ".join("<" + url.replace("https://", "http://") + ">" for url in batch)
+            restricted = query.replace("WHERE {", "WHERE { VALUES ?source { " + values + " } ")
+            yield from request_records(domain, endpoint, restricted)
+    else:
+        yield from request_records(domain, endpoint, query)
+
+
+def request_records(domain, endpoint, query):
     params = {"query": query}
     if domain != "d-nb.info":
         params["format"] = "text/csv"
@@ -83,7 +100,7 @@ def audit(register):
         if not wanted:
             continue
         count = len(wanted)
-        wanted.difference_update(records(domain))
+        wanted.difference_update(records(domain, wanted))
         if wanted:
             raise ValueError(f"{domain} missing or mismatched records: {sorted(wanted)[:5]}")
         print(f"Matched {count} spelling and role citations from {domain}.")

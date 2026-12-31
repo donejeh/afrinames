@@ -71,7 +71,7 @@ Library authority records document the forms of names that cataloguers use to id
 * Agence bibliographique de l’enseignement supérieur (Abes), [IdRef](https://abes.fr/reseaux-idref-orcid/reutiliser-les-donnees-idref/formats-de-donnees-disponibles/), Licence Ouverte, retrieved 31 December 2026. The citizenship field must include Nigeria.
 * Bibliothèque nationale de France, [data.bnf.fr](https://data.bnf.fr/en/licence), Licence Ouverte, retrieved 31 December 2026. The associated country field must include Nigeria ([MARC country code](https://www.loc.gov/marc/countries/countries_regional.html) `nr`).
 
-Run `python3 scripts/verify_libraries.py data/ng/verified.csv` to repeat these checks against the live catalogues. This command requires internet access. It submits a public catalogue query for each cited library and compares results to the local file. No dictionary data is sent.
+Run `python3 scripts/verify_libraries.py data/ng/verified.csv` to repeat these checks against the live catalogues. This command requires internet access. The BnF check requests the cited public catalogue IDs in batches. The other checks query the catalogues by country. All spelling comparisons happen locally.
 
 ### Nigerian book authors
 
